@@ -1,0 +1,7 @@
+#!/bin/sh
+# The parser of Scheme+ for Chez Scheme (SRFI 105) , compiled by make :
+#   curly-infix2prefix4chez [--verbose] program+.scm > program.scm
+# SCHEME : the Chez Scheme to use (by default the one that compiled the libraries , written by make in lib/scheme)
+D=$(cd "$(dirname "$0")" && pwd)
+SCHEME=${SCHEME:-$(cat "$D/lib/scheme" 2>/dev/null || echo scheme)}
+exec "$SCHEME" --libdirs "$D::$D/lib" --program "$D/curly-infix2prefix4chez.so" "$@"
