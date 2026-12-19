@@ -46,7 +46,7 @@ ORDER = chez-compat match srfi-9 while-do when-unless syntax square-and-cubic-ro
 LIBRARIES = $(patsubst %,$(LIB)/Scheme+/%.so,$(ORDER))
 
 # the libraries of the parser (SRFI 105) , in the order of their dependencies
-PARSER_ORDER = scheme-types racket-types SRFI-105-curly-infix annot+ parser-common
+PARSER_ORDER = scheme-types racket-types loops SRFI-105-curly-infix annot+ parser-common
 
 PARSER_LIBRARIES = $(patsubst %,$(LIB)/SRFI-105/%.so,$(PARSER_ORDER))
 

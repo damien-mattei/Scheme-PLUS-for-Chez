@@ -37,7 +37,7 @@
   (import
 	(except (chezscheme) case cond datum->syntax do error hash-table? make-hash-table string-copy string-copy! substring syntax->list unless vector-copy vector-copy! when with-syntax)
 	(Scheme+ chez-compat)
-	(only (SRFI-105 annot+) annot init-annot-data remove-types-and-annotation-markers insert-top-level-markers-in-module))
+	(only (SRFI-105 annot+) annot-and-loops init-annot-data remove-types-and-annotation-markers insert-top-level-markers-in-module))
 
 
 (define stderr (current-error-port))
@@ -68,7 +68,7 @@
 			     (car forms)
 			     `(module aschemeplusprogram chezscheme ,@forms)))) ; the annotation parser gets a module
 	     (init-annot-data ovrld-ht ovrld-ht-n-arity ovrld-ht-proc annot-ht-lst)
-	     (let ((annotated (annot modul ovrld-ht ovrld-ht-n-arity ovrld-ht-proc annot-ht-lst)))
+	     (let ((annotated (annot-and-loops modul ovrld-ht ovrld-ht-n-arity ovrld-ht-proc annot-ht-lst)))
 	       (if module-form?
 		   (list annotated)
 		   (cdddr annotated))))) ; remove the envelope : keep the forms of the file

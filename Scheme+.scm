@@ -20,7 +20,7 @@
 ;; You should have received a copy of the GNU General Public License
 ;; along with this program.  If not, see <https://www.gnu.org/licenses/>.
 
-;; version 22.0
+;; version 22.1
 
 ;; use: (use-modules (Scheme+))
 
@@ -215,6 +215,8 @@
 	fx/fl≠
 	ANNOTATION-ON
 	ANNOTATION-OFF
+	LOOPS-ON
+	LOOPS-OFF
 	:print-type
 	ℕ
 	ℤ
@@ -297,7 +299,7 @@
 
 
   ;; Chez : the version of Scheme+ (in Racket it is read in info.rkt)
-  (define version "22.0")
+  (define version "22.1")
 
   (define verbose #f) ; otherwise make garbage in curly-infix2prefix4racket
   

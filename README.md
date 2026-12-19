@@ -19,7 +19,7 @@
     <p style="text-align: center;"><br>
     </p>
     <h1 style="text-align: center;"><b><span style="color: #000099;">Scheme+</span></b><b><span
-          style="color: #999999;"> <font size="+2">version 22.0 for Chez Scheme<br>
+          style="color: #999999;"> <font size="+2">version 22.1 for Chez Scheme<br>
           </font></span></b></h1>
     <p><br>
     </p>
@@ -28,6 +28,13 @@
     The differences are listed below (mainly : &lt;- and := only assign , a variable is defined with &lt;+ , the programs
     are converted by a parser before Chez runs or compiles them , and the libraries of Scheme+ must be compiled).</p>
     <p><b>Other versions:</b> Scheme+ for <a href="https://github.com/damien-mattei/Scheme-PLUS-for-Racket" target="_blank">Racket</a> , for <a href="https://github.com/damien-mattei/Scheme-PLUS-for-Guile" target="_blank">Guile</a> , for <a href="https://github.com/damien-mattei/Scheme-PLUS-for-Kawa" target="_blank">Kawa</a> , for <a href="https://github.com/damien-mattei/Scheme-PLUS-for-Chicken" target="_blank">CHICKEN</a> and for <a href="https://github.com/damien-mattei/Scheme-PLUS-for-Gambit" target="_blank">Gambit</a>.</p>
+
+<h2><u>Version 22.1:</u></h2>
+<p>The loops for , while and do ... while of Scheme+ are faster with the type annotation : in a region ANNOTATION-ON
+the parser translates them into loops whose variables are arguments , as the do of R7RS , instead of variables modified
+by an assignment at each turn. The program does not change. The new pragmas <b>LOOPS-OFF</b> and <b>LOOPS-ON</b> stop and
+start this translation by region. The conditions and the limits are in <a href="https://damien-mattei.github.io/Scheme-PLUS-for-Racket/Scheme-PLUS-for-Racket.html#%28part._loops-annotation%29" target="_blank">the manual</a>. The same translation
+is in Scheme+ for Racket version 22.1.</p>
 
 <h2><u>Version 22.0:</u></h2>
 <p>The new declaration <code>(declare-literal op ...)</code> tells the parser of Scheme+ to leave <code>op</code> as it
@@ -139,16 +146,28 @@ removes the checks of the types : an argument of a wrong type is no longer an er
 (define (horner x)
   (fl+ 1.0 (fl* x (fl+ 2.0 (fl* x 3.0)))))
 </pre>
+<p>In a region ANNOTATION-ON the parser translates also the loops for , while and do ... while of Scheme+ , whose
+variables are modified by an assignment at each turn , into loops with arguments , as the do of R7RS (SRFI-105/loops) :</p>
+<pre>
+{sum &lt;+ 0.0}
+(for ({k &lt;+ 0} {k &lt; n} {k := k + 1})
+  {sum := sum + v[k]})
+</pre>
+<p>The variables modified in an if , a when or an inner loop , or used by a lambda , stay assigned ; a loop with break or
+continue is not translated. Limit , as with the do of R7RS : a procedure called in the loop that keeps its continuation
+(call/cc) and goes back to it several times finds the variables as they were at the call. The pragma <b>LOOPS-OFF</b>
+stops this translation , by region as ANNOTATION-OFF , <b>LOOPS-ON</b> starts it again : see
+<a href="https://damien-mattei.github.io/Scheme-PLUS-for-Racket/Scheme-PLUS-for-Racket.html#%28part._loops-annotation%29" target="_blank">the manual</a>. The test <code>tests/test-loops+.scm</code> (29 checks).</p>
 <p>The times of the benchmarks of Scheme+ (examples/benchmarks , translated from Scheme+ for Racket ,
 <b>examples/benchmarks/run-benchmarks.sh</b>) compiled by compile-program at optimize-level 2 , in ms (the median of 7
 cpu times) , without the annotation and with it (prefix source / infix source) :</p>
 <table>
 <tr><th></th><th>flonums</th><th>product of matrices</th><th>fixnums (Syracuse)</th><th>trapezoids</th></tr>
-<tr><td>Scheme (without Scheme+)</td><td>1108</td><td>1505</td><td>1232</td><td>414</td></tr>
-<tr><td>Scheme+ without the annotation</td><td>1072 / 1128</td><td>1446 / 1902</td><td>1266 / 1223</td><td>425 / 469</td></tr>
-<tr><td>Scheme+ with the annotation</td><td>272 / 304</td><td>863 / 867</td><td>479 / 480</td><td>91 / 96</td></tr>
+<tr><td>Scheme (without Scheme+)</td><td>810</td><td>977</td><td>1003</td><td>335</td></tr>
+<tr><td>Scheme+ without the annotation</td><td>819 / 881</td><td>1026 / 1606</td><td>987 / 1113</td><td>328 / 430</td></tr>
+<tr><td>Scheme+ with the annotation</td><td>202 / 215</td><td>648 / 654</td><td>376 / 412</td><td>70 / 65</td></tr>
 </table>
-<p>The gains (1.7 to 4.5 times) are those of Racket. All the versions give the same results , the same as Racket. At
+<p>The gains (1.5 to 5.2 times) are those of Racket. All the versions give the same results , the same as Racket. At
 optimize-level 3 the times are almost the same : the operations fl and fx are already direct.</p>
 
 <h3 id="sweet-expressions">Sweet-expressions (SRFI 110)</h3>
@@ -244,8 +263,8 @@ read ; in the mode of Scheme+ 447 pass , the 7 others are the curly brackets rea
 <b>make test-compiled</b> (tests/run-tests.sh --compiled) compiles each converted test by compile-program and runs it
 with scheme --program , <b>make test-O3</b> (tests/run-tests.sh --O3) compiles it at optimize-level 3.
 Chez has no SRFI 64 : the checks of rackunit are counted by the library (tests rackunit) of tests/rackunit.scm , each
-failed check is displayed with its expected and actual values. 709 checks : 706 pass , in script mode and compiled ; the
-3 others are the generic + of Chez with more than two arguments (see above). At optimize-level 3 , 695 pass : the 11 more
+failed check is displayed with its expected and actual values. 771 checks : 768 pass , in script mode and compiled ; the
+3 others are the generic + of Chez with more than two arguments (see above). At optimize-level 3 , 757 pass : the 11 more
 are checks of an error on a wrong type (fl* of an exact integer , a negative index of a vector , a division by the exact
 0) , that Chez does not check at this level.</p>
 
