@@ -2,3 +2,4 @@ lib/
 *~
 *.so
 output_files_directory/
+.bench/
